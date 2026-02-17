@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Attendance Report</h2>
+<form method="GET" action="/attendance" style="display: flex; align-items: flex-end; gap: 10px;">
+    <!-- Class Select -->
+    <div class="form-group">
+        <label for="class_id">Class:</label>
+        <select id="class_id" name="class_id" class="form-control">
+            <option value="">Select Class</option>
+            {% for class in classes %}
+            <option value="{{ class.id }}" {% if request.args.get('class_id') == class.id %}selected{% endif %}>
+                {{ class.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Subject Select -->
+    <div class="form-group">
+        <label for="subject_id">Subject:</label>
+        <select id="subject_id" name="subject_id" class="form-control">
+            <option value="">Select Subject</option>
+            {% for subject in subjects %}
+            <option value="{{ subject.id }}" {% if request.args.get('subject_id') == subject.id %}selected{% endif %}>
+                {{ subject.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Date Input (initially hidden) -->
+    <div class="form-group" id="date_input">
+        <label for="date">Date:</label>
+        <input type="date" id="date" name="date" class="form-control" value="{{ request.args.get('date') }}">
+    </div>
+
+    <!-- Submit Button -->
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary" id="submit_button" >View Attendance</button>
+    </div>
+</form>
+
+{% if attendance_records %}
+<table class="table mt-3">
+    <thead>
+        <tr>
+            <th>Student Name</th>
+            <th>Class</th>
+            <th>Subject</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for record in attendance_records %}
+        <tr>
+            <td>{{ record.student_name }}</td>
+            <td>{{ record.class_name }}</td>
+            <td>{{ record.subject_name }}</td>
+            <td>{{ record.date }}</td>
+            <td>{{ record.time }}</td>
+            <td>{{ record.status }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No attendance records found for the selected class and subject.</p>
+{% endif %}
+
+
+{% endblock %}

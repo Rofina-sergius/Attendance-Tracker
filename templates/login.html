@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-2">
+    <h2 class="text-center mb-4">Login</h2>
+    <div class="card shadow">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('login') }}">
+                <!-- Role selection first -->
+                <div class="form-group">
+                    <label for="role">Role</label>
+                    <select class="form-control" id="role" name="role" required onchange="updateFormFields()">
+                        <option value="admin">Admin</option>
+                        <option value="teacher">Teacher</option>
+                        <option value="student">Student</option>
+                    </select>
+                </div>
+
+                <!-- Username/Regno field -->
+                <div class="form-group">
+                    <label id="username-label" for="username">Username</label>
+                    <input type="text" class="form-control" id="username" name="username" required>
+                </div>
+
+                <!-- Password field -->
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Login</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Function to update form fields based on role selection
+    function updateFormFields() {
+        const role = document.getElementById("role").value;
+        const usernameLabel = document.getElementById("username-label");
+        const usernameInput = document.getElementById("username");
+
+        if (role === "student") {
+            usernameLabel.textContent = "Registration Number";  // Change label for student
+            usernameInput.placeholder = "Enter Registration Number";  // Update placeholder
+            usernameInput.name = "regno";  // Change the input name to regno
+        } else {
+            usernameLabel.textContent = "Username";  // Revert to Username for admin/teacher
+            usernameInput.placeholder = "Enter Username";  // Update placeholder
+            usernameInput.name = "username";  // Use username for admin/teacher
+        }
+    }
+
+    // Trigger field update on page load in case of pre-selection
+    document.addEventListener('DOMContentLoaded', function() {
+        updateFormFields();
+    });
+</script>
+{% endblock %}

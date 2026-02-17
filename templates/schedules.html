@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">All Schedules</h2>
+<div class="mb-3">
+    <!-- Button to open modal for creating schedule -->
+    <button id="createScheduleBtn" class="btn btn-primary float-right" data-toggle="modal" data-target="#scheduleModal">
+        <i class="fas fa-plus"></i> Add Schedule
+    </button>
+</div>
+
+<!-- Clear the float so that the list starts below the button -->
+<div class="clearfix"></div>
+<br>
+<br>
+<!-- List of schedules -->
+<ul class="list-group">
+    {% for sched in schedules %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        {{ sched.schedule_name }} - {{ sched.time }} - {{ sched.repetition }} - {{ sched.class_name }} - {{ sched.subject_name }}
+        <span>
+            <!-- Edit button -->
+            <button class="btn btn-sm btn-warning mr-2 editScheduleBtn" data-toggle="modal" data-target="#editScheduleModal" 
+                data-id="{{ sched.id }}"
+                data-name="{{ sched.schedule_name }}"
+                data-time="{{ sched.time }}"
+                data-repetition="{{ sched.repetition }}"
+                data-class="{{ sched.class_name }}"
+                data-subject="{{ sched.subject_name }}">
+                Edit 
+            </button>
+            <!-- Delete form -->
+            <form action="/delete_schedule/{{ sched.id }}" method="POST" style="display:inline;">
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+        </span>
+    </li>
+    {% endfor %}
+</ul>
+
+
+<!-- Modal for creating a new schedule -->
+<div class="modal fade" id="scheduleModal" tabindex="-1" aria-labelledby="scheduleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="scheduleModalLabel">Create New Schedule</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form action="/create_schedule" method="POST">
+                    <div class="form-group">
+                        <label for="schedule_name">Schedule Name:</label>
+                        <input type="text" id="schedule_name" name="schedule_name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="time">Time (HH:MM):</label>
+                        <input type="time" id="time" name="time" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="repetition">Repetition:</label>
+                        <select id="repetition" name="repetition" class="form-control">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="classesHandled">Class</label>
+                        <select class="form-control" id="classesHandled" name="classesHandled" required>
+                            <option value="">Choose Class</option>
+                            {% for class in classes %}
+                            <option value="{{ class.id }}">{{ class.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="subjects">Subject</label>
+                        <select class="form-control" id="subjects" name="subjects" required>
+                            <option value="">Choose Subject</option>
+                            {% for subject in subjects %}
+                            <option value="{{ subject.id }}">{{ subject.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="hidden" id="action" name="action" class="form-control" value="mark_attendance">
+                    </div>                    
+                    <button type="submit" class="btn btn-primary">Create Schedule</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for editing a schedule -->
+<div class="modal fade" id="editScheduleModal" tabindex="-1" aria-labelledby="editScheduleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editScheduleModalLabel">Edit Schedule</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editScheduleForm" method="POST">
+                    <div class="form-group">
+                        <label for="edit_schedule_name">Schedule Name:</label>
+                        <input type="text" id="edit_schedule_name" name="schedule_name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_time">Time (HH:MM):</label>
+                        <input type="time" id="edit_time" name="time" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_repetition">Repetition:</label>
+                        <select id="edit_repetition" name="repetition" class="form-control">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="updateClassesHandled">Class</label>
+                        <select class="form-control" id="updateClassesHandled" name="classesHandled" required>
+                            <option value="">Choose class</option>
+                            {% for class in classes %}
+                            <option value="{{ class.id }}">{{ class.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="updateSubject">Subject</label>
+                        <select class="form-control" id="updateSubject" name="subjects" required>
+                            <option value="">Choose Subject</option>
+                            {% for subject in subjects %}
+                            <option value="{{ subject.id }}">{{ subject.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="hidden" id="action" name="action" class="form-control" value="mark_attendance">
+                    </div>                                        
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// JS for setting the edit modal with the selected schedule's data
+document.addEventListener('DOMContentLoaded', function () {
+    const editScheduleModal = document.getElementById('editScheduleModal');
+    const editScheduleBtns = document.querySelectorAll('.editScheduleBtn');
+
+    editScheduleBtns.forEach(button => {
+        button.addEventListener('click', function () {
+            const scheduleId = this.getAttribute('data-id');
+            const scheduleName = this.getAttribute('data-name');
+            const scheduleTime = this.getAttribute('data-time');
+            const scheduleRepetition = this.getAttribute('data-repetition');
+
+            const className = this.getAttribute('data-class');
+            const subjectName = this.getAttribute('data-subject');
+
+            document.getElementById('edit_schedule_name').value = scheduleName;
+            document.getElementById('edit_time').value = scheduleTime;
+            document.getElementById('edit_repetition').value = scheduleRepetition;
+            // You may need to set the correct class and subject by value using JS
+
+            // Set the form action for submitting the edited schedule
+            const form = document.getElementById('editScheduleForm');
+            form.action = `/edit_schedule/${scheduleId}`;
+        });
+    });
+});
+</script>
+
+{% endblock %}

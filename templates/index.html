@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    body {
+        /* Gradient background that transitions from white to a darker blue */
+        background: linear-gradient(180deg, #ffffff 0%, #b3d7ff 100%); /* Adjusted to darker blue */
+        animation: backgroundAnimation 10s ease infinite; /* Add animation for movement */
+        color: #343a40; /* Default text color */
+        overflow-y: auto; /* Enable vertical scrolling */
+        min-height: 100vh; /* Ensure the body takes at least the full viewport height */
+        margin: 0; /* Remove default body margin */
+    }
+
+    /* Keyframes for the background animation */
+    @keyframes backgroundAnimation {
+        0% {
+            background-position: 0% 0%;
+        }
+        50% {
+            background-position: 100% 100%;
+        }
+        100% {
+            background-position: 0% 0%;
+        }
+    }
+
+    .jumbotron {
+        background-color: rgba(255, 255, 255, 0.8); /* Slightly transparent white */
+        border-radius: 15px; /* Rounded corners */
+        padding: 50px;
+        margin: 20px 0; /* Add margin for spacing */
+    }
+
+    .text-primary {
+        color: #007bff; /* Primary color for headings */
+    }
+
+    .btn-primary {
+        background-color: #007bff; /* Primary button color */
+        border: none; /* Remove border */
+    }
+
+    .btn-primary:hover {
+        background-color: #0056b3; /* Darker shade on hover */
+    }
+
+    .feature-icon {
+        color: #007bff; /* Icon color */
+    }
+
+    /* Additional margin for the Key Features section */
+    .features-section {
+        margin-top: 50px; /* Adjust this value to move the section down further */
+    }
+</style>
+
+<div class="container">
+    <!-- Jumbotron for a catchy introduction -->
+    <div class="jumbotron text-center my-5">
+        <h1 class="display-4 font-weight-bold text-primary">ML-Driven Facial Attendance Tracker</h1>
+        <p class="lead mt-4">A seamless and efficient solution for automating attendance using machine learning and facial recognition technology.</p>
+        <a class="btn btn-primary btn-lg mt-4" href="{{ url_for('login') }}" role="button">Get Started</a>
+    </div>
+
+    <!-- Features Section -->
+    <section class="features-section my-5"> <!-- Added class for margin -->
+        <h2 class="text-center font-weight-bold text-primary">Key Features</h2>
+        <div class="row text-center mt-5">
+            <div class="col-md-4">
+                <i class="fas fa-camera fa-3x mb-3 feature-icon"></i>
+                <h4>Face Detection</h4>
+                <p class="text-muted">Real-time facial recognition to mark attendance accurately.</p>
+            </div>
+            <div class="col-md-4">
+                <i class="fas fa-user-shield fa-3x mb-3 feature-icon"></i>
+                <h4>Secure Authentication</h4>
+                <p class="text-muted">Ensure secure login and attendance marking with advanced ML models.</p>
+            </div>
+            <div class="col-md-4">
+                <i class="fas fa-chart-line fa-3x mb-3 feature-icon"></i>
+                <h4>Real-Time Reports</h4>
+                <p class="text-muted">Generate detailed attendance reports for teachers and admins in real-time.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="my-5">
+        <h2 class="text-center font-weight-bold text-primary">How It Works</h2>
+        <div class="row mt-5">
+            <div class="col-md-6">
+                <img src="{{ url_for('static', filename='images/facial_recognition.png') }}" alt="Facial Recognition" class="img-fluid">
+            </div>
+            <div class="col-md-6">
+                <h4 class="mt-3">Step-by-Step Process</h4>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">1. Register your face and information securely.</li>
+                    <li class="list-group-item">2. Use the system for automatic attendance marking.</li>
+                    <li class="list-group-item">3. View your attendance records anytime from your dashboard.</li>
+                    <li class="list-group-item">4. Teachers and admins can generate attendance reports.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="text-center my-5">
+        <h2 class="font-weight-bold text-primary">Ready to Automate Attendance?</h2>
+        <p class="lead">Get started today and experience seamless facial recognition for attendance!</p>
+        <a href="{{ url_for('login') }}" class="btn btn-lg btn-primary">Login Now</a>
+    </section>
+</div>
+
+<!-- Adding some spacing at the end -->
+<div style="height: 50px;"></div>
+
+{% endblock %}

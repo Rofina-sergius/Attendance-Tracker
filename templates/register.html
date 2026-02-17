@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Faculty Details</h2>
+
+<!-- Button to Register Staff -->
+<div class="text-right mb-3">
+    <button id="registerStaffButton" class="btn btn-primary" data-toggle="modal" data-target="#registerStaffModal">Register Staff</button>
+</div>
+<!-- Search Functionality -->
+<div class="form-group">
+    <label for="search">Search Faculty</label>
+    <div class="input-group mb-3">
+        <input type="text" class="form-control rounded-pill border-primary" id="search" name="search" placeholder="Search Faculty" aria-label="Search Faculty">
+        <div class="input-group-append">
+            <button id="searchButton" class="btn btn-primary rounded-pill" type="button" onclick="searchFaculty()">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+</div>
+<!-- Display Faculty Details -->
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Username</th>
+            <th>Role</th>
+            
+        </tr>
+    </thead>
+    <tbody id="facultyTableBody">
+        {% for faculty in faculties %}
+        <tr class="faculty-row" data-faculty="{{ faculty.username }}">
+            <td>{{ faculty.username }}</td>
+            <td>{{ faculty.role }}</td>
+            
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Register Staff Modal -->
+<div class="modal" id="registerStaffModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Register Staff</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="/register_staff">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Register</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Update Faculty Modal -->
+<div class="modal" id="updateFacultyModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Update Faculty</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="updateFacultyForm" method="POST" action="/update_faculty">
+                    <input type="hidden" id="facultyUsername" name="username">
+                    <div class="form-group">
+                        <label for="updatePassword">Password (Leave empty to keep current)</label>
+                        <input type="password" class="form-control" id="updatePassword" name="password">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Update</button>
+                    <button type="button" class="btn btn-danger" onclick="deleteFaculty()">Delete </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const facultyRows = document.querySelectorAll('.faculty-row');
+        facultyRows.forEach(row => {
+            row.addEventListener('click', function() {
+                const username = this.getAttribute('data-faculty');
+                loadFacultyData(username);
+                $('#updateFacultyModal').modal('show');
+            });
+        });
+    });
+
+    function deleteFaculty() {
+    const username = document.getElementById('facultyUsername').value;
+    
+    if (confirm(`Are you sure you want to delete faculty ${username}?`)) {
+        fetch(`/delete_faculty/${username}`, {
+            method: 'DELETE'
+        })
+        .then(response => {
+            if (response.ok) {
+                alert('Faculty deleted successfully.');
+                location.reload(); // Refresh the page to reflect changes
+            } else {
+                alert('Failed to delete faculty.');
+            }
+        })
+        .catch(error => console.error('Error deleting faculty:', error));
+    }
+}
+
+    function searchFaculty() {
+        const searchValue = document.getElementById('search').value.toLowerCase();
+        const rows = document.querySelectorAll('.faculty-row');
+        
+        rows.forEach(row => {
+            const username = row.children[0].textContent.toLowerCase();
+            row.style.display = username.includes(searchValue) ? '' : 'none';
+        });
+    }
+    function loadFacultyData(username) {
+        fetch(`/get_faculty/${username}`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('facultyUsername').value = data.username;
+                document.getElementById('updateSubject').value = data.subjects || '';
+                document.getElementById('updateClassesHandled').value = data.classes || '';
+            })
+            .catch(error => console.error('Error fetching faculty data:', error));
+    }
+</script>
+{% endblock %}

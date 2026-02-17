@@ -1,0 +1,215 @@
+<!-- #student_detail.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Student Details</h2>
+
+<!-- Button to Register Student -->
+<div class="text-right mb-3">
+    <button id="registerStudentButton" class="btn btn-primary" data-toggle="modal" data-target="#registerStudentModal">Register Student</button>
+</div>
+
+<!-- Search Functionality -->
+<div class="form-group">
+    <label for="search">Search Student</label>
+    <div class="input-group mb-3">
+        <input type="text" class="form-control rounded-pill border-primary" id="search" name="search" placeholder="Search Student" aria-label="Search Student">
+        <div class="input-group-append">
+            <button id="searchButton" class="btn btn-primary rounded-pill" type="button" onclick="searchStudent()">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Display Student Details -->
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Reg No</th>
+            <th>Name</th>
+            <th>Course</th>
+            <th>Gender</th>
+            <th>DOB</th>
+            <th>Photo Sample</th> <!-- New column for photo sample -->
+        </tr>
+    </thead>
+    <tbody id="studentTableBody">
+        {% for student in students %}
+        <tr class="student-row" data-student="{{ student[0]}}">
+            <td>{{ student[0] }}</td>
+            <td>{{ student[1]}}</td>
+            <td>{{ student[2] }}</td>
+            <td>{{ student[3]}}</td>
+            <td>{{ student[4] }}</td>
+            <td>{{ student[7] }}</td> <!-- "Yes" or "No" based on photo sample status -->
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Register Student Modal -->
+<div class="modal" id="registerStudentModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Register Student</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="/register_student">
+                    <div class="form-group">
+                        <label for="name">Student Name</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regno">Reg No</label>
+                        <input type="text" class="form-control" id="regno" name="regno" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="course">Course</label>
+                        <select class="form-control" id="course" name="course" required>
+                            <option value="">Choose Course</option>
+                            {% for course in courses %}
+                            <option value="{{ course }}">{{ course }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select class="form-control" id="gender" name="gender" required>
+                            <option value="">Choose Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="dob">Date of Birth</label>
+                        <input type="date" class="form-control" id="dob" name="dob" required>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="capturePhoto()">Add Photo Sample</button>
+                    <button type="submit" class="btn btn-primary">Register</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Update Student Modal -->
+<div class="modal" id="updateStudentModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Update Student</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="updateStudentForm" method="POST" action="/update_student">
+                    <input type="hidden" id="studentRegNo" name="regno">  <!-- RegNo is now stored here -->
+                    <div class="form-group">
+                        <label for="updateName">Student Name</label>
+                        <input type="text" class="form-control" id="updateName" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="updatePassword">New Password (Optional)</label>
+                        <input type="password" class="form-control" id="updatePassword" name="password">
+                    </div>
+                    <div class="form-group">
+                        <label for="updateCourse">Course</label>
+                        <select class="form-control" id="updateCourse" name="course" required>
+                            {% for course in courses %}
+                            <option value="{{ course }}">{{ course }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="updateGender">Gender</label>
+                        <select class="form-control" id="updateGender" name="gender" required>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="updateDob">Date of Birth</label>
+                        <input type="date" class="form-control" id="updateDob" name="dob" required>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="updatePhoto()">Update Photo</button>
+                    <button type="submit" class="btn btn-primary">Update</button>
+                    <button type="button" class="btn btn-danger" onclick="deleteStudent()">Delete</button> <!-- Delete Button -->
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const studentRows = document.querySelectorAll('.student-row');
+        studentRows.forEach(row => {
+            row.addEventListener('click', function() {
+                const regno = this.getAttribute('data-student');
+                loadStudentData(regno);
+                $('#updateStudentModal').modal('show');
+            });
+        });
+    });
+
+    function deleteStudent() {
+        const regno = document.getElementById('studentRegNo').value;
+        if (confirm(`Are you sure you want to delete student with Reg No: ${regno}?`)) {  // Ensure regno is displayed
+            fetch(`/delete_student/${regno}`, {
+                method: 'DELETE'
+            })
+            .then(response => {
+                if (response.status === 204) {  // No Content means success
+                    alert('Student deleted successfully.');
+                    location.reload();  // Reload the page to update the list
+                } else {
+                    alert('Failed to delete student.');
+                }
+            })
+            .catch(error => console.error('Error deleting student:', error));
+        }
+    }
+
+    function searchStudent() {
+        const searchValue = document.getElementById('search').value.toLowerCase();
+        const rows = document.querySelectorAll('.student-row');
+        rows.forEach(row => {
+            const regno = row.children[0].textContent.toLowerCase();
+            row.style.display = regno.includes(searchValue) ? '' : 'none';
+        });
+    }
+
+    function loadStudentData(regno) {
+        fetch(`/get_student/${regno}`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('studentRegNo').value = data.regno;
+                document.getElementById('updateName').value = data.name;
+                document.getElementById('updateCourse').value = data.course;
+                document.getElementById('updateGender').value = data.gender;
+                document.getElementById('updateDob').value = data.dob;
+            })
+            .catch(error => console.error('Error fetching student data:', error));
+    }
+    function capturePhoto()
+    {
+        const regno = document.getElementById('regno').value; // Get the value of the regno input
+        window.location.href = `/capture_images/${regno}`; // Redirect to the capture_images route
+    }
+    function updatePhoto() {
+        const regno = document.getElementById('studentRegNo').value; // Get the value of the regno input
+        window.location.href = `/capture_images/${regno}`; // Redirect to the capture_images route
+    }
+</script>
+
+{% endblock %}
